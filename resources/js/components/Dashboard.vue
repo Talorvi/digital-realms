@@ -7,7 +7,13 @@
       <router-link to="/register" class="text-blue-500">Register</router-link>
     </div>
     <div v-else>
-      <p class="mb-2">Welcome, {{ user.name }}!</p>
+      <p class="mb-4">Welcome, {{ user.name }}!</p>
+      <nav class="space-x-4">
+        <router-link to="/eggs" class="text-blue-500">Hatch Egg</router-link>
+        <router-link to="/digimons" class="text-blue-500">Your Digimons</router-link>
+        <router-link to="/battle" class="text-blue-500">Battle</router-link>
+        <router-link to="/evolution-tree" class="text-blue-500">Evolution Tree</router-link>
+      </nav>
     </div>
   </div>
 </template>
