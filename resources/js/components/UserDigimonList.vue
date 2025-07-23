@@ -8,7 +8,7 @@
         :to="`/digimons/${d.id}`"
         class="border p-2 flex flex-col items-center hover:bg-gray-100"
       >
-        <img :src="d.image" :alt="d.name" class="mb-2 w-16 h-16" />
+        <img :src="d.image" :alt="d.name" class="mb-2 w-16 h-16 digimon-sprite" />
         <span>{{ d.name }}</span>
         <span class="text-sm text-gray-600">{{ d.digimon.stage }}</span>
       </router-link>

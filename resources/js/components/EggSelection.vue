@@ -3,7 +3,7 @@
     <h1 class="text-xl mb-4">Choose Your Egg</h1>
     <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
       <div v-for="egg in eggs" :key="egg.id" class="border p-2 flex flex-col items-center">
-        <img :src="egg.image" :alt="'Egg '+egg.id" class="mb-2 w-16 h-16"/>
+        <img :src="egg.image" :alt="'Egg '+egg.id" class="mb-2 w-16 h-16 digimon-sprite"/>
         <button class="bg-blue-500 text-white px-2 py-1 rounded" @click="chooseEgg(egg.id)">Hatch</button>
       </div>
     </div>

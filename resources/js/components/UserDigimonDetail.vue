@@ -2,7 +2,7 @@
   <div class="p-4" v-if="digimon">
     <h1 class="text-xl mb-4">{{ digimon.name }}</h1>
     <div class="flex flex-col items-center mb-4">
-      <img :src="digimon.image" :alt="digimon.name" class="w-32 h-32 mb-2" />
+      <img :src="digimon.image" :alt="digimon.name" class="w-32 h-32 mb-2 digimon-sprite" />
       <span class="text-gray-600 mb-2">Stage: {{ digimon.digimon.stage }}</span>
     </div>
     <div class="space-x-2">
