@@ -11,6 +11,10 @@ This project aims to provide an online simulation of the popular Digimon virtual
 - [x]  Digimon have various needs (hunger, strength, and cleanliness) that must be met by the user.
 - [x]  Digimon can get sick or injured if not taken care of properly.
 - [x]  Users can battle their Digimon against other users' Digimon in a single battle system.
+- [x]  Attack techniques with power, accuracy and energy costs.
+- [x]  Users unlock techniques for their album when first used.
+- [x]  Seeder provides signature attack techniques for every Digimon.
+- [x]  Battles are resolved server-side with techniques affecting damage and energy.
 - [x]  Digimon can gain experience points and level up.
 - [x]  Users can unlock new Digimon as they progress.
 - [x]  Users can view and manage their collection of Digimon.
@@ -18,7 +22,7 @@ This project aims to provide an online simulation of the popular Digimon virtual
 - [x]  A digivolution tree for each existing Digimon.
 
 ## Upcoming features
-- [ ] Implement a more complex battle system with different attack types and strategies.
+- [x] Implement a more complex battle system with different attack types and strategies.
 - [ ] Add more Digimon species and evolutions to expand the user's collection.
 - [ ] Add Jogress Digimon.
 - [ ] Add Digimon storage system used to keep the best Digimons for battles.

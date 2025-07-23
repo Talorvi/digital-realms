@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use App\Models\UnlockedAttackTechnique;
 
 /**
  * @property UserDigimonStats $userDigimonStats
@@ -115,6 +116,11 @@ class User extends Authenticatable
     public function unlockedDigimon(): HasMany
     {
         return $this->hasMany(UnlockedDigimon::class);
+    }
+
+    public function unlockedAttackTechniques(): HasMany
+    {
+        return $this->hasMany(UnlockedAttackTechnique::class);
     }
 
     public function userDigimonStats(): HasOne

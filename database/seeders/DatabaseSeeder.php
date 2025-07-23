@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use App\Console\Commands\ImportDigimon;
+use Database\Seeders\AttackTechniquesTableSeeder;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -15,5 +16,6 @@ class DatabaseSeeder extends Seeder
     {
         //(new ImportDigimon())->handle();
         (new DigimonEggsTableSeeder())->run();
+        (new AttackTechniquesTableSeeder())->run();
     }
 }

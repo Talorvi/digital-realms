@@ -4,10 +4,12 @@ namespace App\Models\Digimon;
 
 use App\Enums\DigimonType;
 use App\Models\UserDigimon;
+use App\Models\AttackTechnique;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /**
  * @property int $id
@@ -41,5 +43,12 @@ class Digimon extends Model
     public function userDigimons(): HasMany
     {
         return $this->hasMany(UserDigimon::class);
+    }
+
+    public function attackTechniques(): BelongsToMany
+    {
+        return $this->belongsToMany(AttackTechnique::class)
+            ->withPivot('required_level')
+            ->withTimestamps();
     }
 }
