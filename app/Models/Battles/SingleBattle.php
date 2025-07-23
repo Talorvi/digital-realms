@@ -3,6 +3,8 @@
 namespace App\Models\Battles;
 
 use App\Models\UserDigimon;
+use App\Models\AttackTechnique;
+use App\Models\UnlockedAttackTechnique;
 
 class SingleBattle
 {
@@ -42,13 +44,32 @@ class SingleBattle
         $attacker = $this->getCurrentAttacker();
         $defender = $this->getCurrentDefender();
 
-        // Calculate hit probability
-        $hitProbability = (128 - ($defender->getPower() - $attacker->getPower())) / 256;
+        $techniques = $attacker->digimon->attackTechniques()
+            ->wherePivot('required_level', '<=', $attacker->getLevel())
+            ->get()
+            ->filter(fn (AttackTechnique $t) => $t->energy_cost <= $attacker->energy);
 
-        // Check if the hit connects
+        if ($techniques->isEmpty()) {
+            $technique = new AttackTechnique([
+                'name' => 'Basic Attack',
+                'power' => 0,
+                'accuracy' => 75,
+                'energy_cost' => 0,
+                'type' => 'normal',
+            ]);
+        } else {
+            $technique = $techniques->random();
+        }
+
+        $attacker->energy -= $technique->energy_cost;
+        if ($attacker->energy < 0) {
+            $attacker->energy = 0;
+        }
+
+        $hitProbability = $technique->accuracy / 100;
+
         if (mt_rand() / mt_getrandmax() < $hitProbability) {
-            // Calculate damage
-            $damage = $this->calculateDamage($attacker, $defender);
+            $damage = $this->calculateTechniqueDamage($attacker, $technique);
 
             if ($defender === $this->player1Digimon) {
                 $this->player1DigimonHp -= $damage;
@@ -56,20 +77,29 @@ class SingleBattle
                 $this->player2DigimonHp -= $damage;
             }
 
-            // Add event to the list
             $event = [
                 'type' => 'attack',
                 'attacker' => $attacker->id,
                 'defender' => $defender->id,
+                'technique' => $technique->name,
                 'damage' => $damage,
+                'energy_remaining' => $attacker->energy,
             ];
         } else {
-            // Add event to the list
             $event = [
                 'type' => 'miss',
                 'attacker' => $attacker->id,
                 'defender' => $defender->id,
+                'technique' => $technique->name,
+                'energy_remaining' => $attacker->energy,
             ];
+        }
+
+        if ($technique->id) {
+            UnlockedAttackTechnique::firstOrCreate([
+                'user_id' => $attacker->user_id,
+                'attack_technique_id' => $technique->id,
+            ]);
         }
 
         return $event;
@@ -90,27 +120,18 @@ class SingleBattle
         $this->isPlayer1Turn = !$this->isPlayer1Turn;
     }
 
-    protected function calculateDamage(UserDigimon $attacker, UserDigimon $defender)
+    protected function calculateTechniqueDamage(UserDigimon $attacker, AttackTechnique $technique): int
     {
-        // You can adjust these values to fine-tune the damage calculation
-        $minDamage = 1;
-        $maxDamage = 4;
+        $basePower = $attacker->getPower() + $technique->power;
 
-        // Calculate the base damage based on the attacker's level and training
-        $levelFactor = $attacker->getLevel() / 10; // Assuming max level is 10
-        $trainingFactor = $attacker->getTraining() / 50; // Assuming max number of trainings is 50
+        $levelFactor = 1 + ($attacker->getLevel() / 10);
+        $trainingFactor = 1 + ($attacker->getTraining() / 50);
 
-        // Combine level and training factors to calculate the final damage factor
-        $damageFactor = $levelFactor * 0.5 + $trainingFactor * 0.5;
+        $damage = $basePower * $levelFactor * $trainingFactor;
 
-        // Calculate the damage range based on the damage factor
-        $damageRange = $maxDamage - $minDamage;
+        $randomFactor = mt_rand(90, 110) / 100;
 
-        // Calculate the actual damage based on the damage factor and a random factor
-        $damage = $minDamage + $damageRange * $damageFactor;
-        $randomFactor = mt_rand(80, 120) / 100;
-
-        return max(1, round($damage * $randomFactor));
+        return max(1, (int) round($damage * $randomFactor));
     }
 
     private function isBattleOver(): bool
