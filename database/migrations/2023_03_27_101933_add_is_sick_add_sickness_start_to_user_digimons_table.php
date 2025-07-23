@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::table('user_digimons', function (Blueprint $table) {
             $table->boolean('is_sick')->default(false);
-            $table->timestamp('sicknes_start')->nullable()->default(null);
+            $table->timestamp('sickness_start')->nullable()->default(null);
         });
     }
 

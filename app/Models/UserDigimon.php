@@ -36,7 +36,7 @@ use Illuminate\Support\Facades\Cache;
  * @property int $feeding_limit
  * @property Carbon|null $malnutrition_start
  * @property Carbon $sleeping_hour
- * @property Carbon $mess_start
+ * @property Carbon|null $mess_start
  * @property Carbon|null $lights_off_at
  * @property bool $is_sick
  * @property Carbon|null $sickness_start
@@ -74,7 +74,7 @@ class UserDigimon extends Model
         'feeding_limit',
         'malnutrition_start',
         'sleeping_hour',
-        'mess_start'.
+        'mess_start',
         'is_sick'
     ];
 
