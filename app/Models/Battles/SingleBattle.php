@@ -3,6 +3,8 @@
 namespace App\Models\Battles;
 
 use App\Models\UserDigimon;
+use App\Models\AttackTechnique;
+use App\Models\UnlockedAttackTechnique;
 
 class SingleBattle
 {
@@ -42,13 +44,31 @@ class SingleBattle
         $attacker = $this->getCurrentAttacker();
         $defender = $this->getCurrentDefender();
 
-        // Calculate hit probability
-        $hitProbability = (128 - ($defender->getPower() - $attacker->getPower())) / 256;
+        $techniques = $attacker->digimon->attackTechniques()
+            ->wherePivot('required_level', '<=', $attacker->getLevel())
+            ->get();
 
-        // Check if the hit connects
+        if ($techniques->isEmpty()) {
+            $technique = new AttackTechnique([
+                'name' => 'Basic Attack',
+                'power' => 0,
+                'accuracy' => 100,
+                'energy_cost' => 0,
+                'type' => 'normal',
+            ]);
+        } else {
+            $technique = $techniques->random();
+        }
+
+        $attacker->energy -= $technique->energy_cost;
+        if ($attacker->energy < 0) {
+            $attacker->energy = 0;
+        }
+
+        $hitProbability = $technique->accuracy / 100;
+
         if (mt_rand() / mt_getrandmax() < $hitProbability) {
-            // Calculate damage
-            $damage = $this->calculateDamage($attacker, $defender);
+            $damage = $this->calculateDamage($attacker, $defender) + $technique->power;
 
             if ($defender === $this->player1Digimon) {
                 $this->player1DigimonHp -= $damage;
@@ -56,21 +76,26 @@ class SingleBattle
                 $this->player2DigimonHp -= $damage;
             }
 
-            // Add event to the list
             $event = [
                 'type' => 'attack',
                 'attacker' => $attacker->id,
                 'defender' => $defender->id,
+                'technique' => $technique->name,
                 'damage' => $damage,
             ];
         } else {
-            // Add event to the list
             $event = [
                 'type' => 'miss',
                 'attacker' => $attacker->id,
                 'defender' => $defender->id,
+                'technique' => $technique->name,
             ];
         }
+
+        UnlockedAttackTechnique::firstOrCreate([
+            'user_id' => $attacker->user_id,
+            'attack_technique_id' => $technique->id,
+        ]);
 
         return $event;
     }
